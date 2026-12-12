@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards - StudyMate AI</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="navbar container">
+            <a href="index.html" class="logo">StudyMate <span>AI</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="flashcards.html" class="active">Flashcards</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="dashboard container">
+        <div class="dashboard-header">
+            <h1>🗂️ Flashcards</h1>
+            <p>Write a question and its answer. Click a card to flip it.</p>
+        </div>
+
+        <!-- ===== Form to create a new card =====
+             JavaScript listens for this form's "submit" event
+             (when the user clicks "Add card" or presses Enter). -->
+        <form id="card-form" class="card card-form">
+            <label for="question-input">Question (front)</label>
+            <input type="text" id="question-input" placeholder="e.g. What is a variable?" required>
+
+            <label for="answer-input">Answer (back)</label>
+            <textarea id="answer-input" rows="3" placeholder="e.g. A named box that stores a value." required></textarea>
+
+            <button type="submit" class="btn btn-primary">Add card</button>
+        </form>
+
+        <!-- Shows "You have 3 cards" (filled in by JavaScript) -->
+        <p id="card-count" class="card-count"></p>
+
+        <!-- Empty container: JavaScript creates the cards inside it -->
+        <div id="card-list" class="card-grid"></div>
+
+        <!-- Shown only when there are no cards yet -->
+        <p id="empty-message" class="empty-message">No cards yet. Add your first one above! ☝️</p>
+    </main>
+
+    <footer class="site-footer">
+        <p>StudyMate AI &copy; 2026 · Built by Aman Khan</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <!-- The flashcards logic lives in its own file -->
+    <script src="js/flashcards.js"></script>
+</body>
+
+</html>

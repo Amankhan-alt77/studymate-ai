@@ -100,6 +100,7 @@ a {
   border-radius: var(--radius);
   font-weight: 600;
   border: 2px solid var(--color-primary);
+  font-family: inherit; /* <button>s don't use the page font unless we say so */
   transition: background-color 0.2s; /* smooth color change on hover */
 }
 
@@ -235,6 +236,12 @@ a {
   width: fit-content;
 }
 
+/* Green version of the badge for features that work */
+.badge-ready {
+  color: #047857;
+  background-color: #d1fae5;
+}
+
 /* Disabled-looking button for features we haven't built yet */
 .btn[aria-disabled="true"] {
   opacity: 0.5;
@@ -271,5 +278,122 @@ a {
   .btn {
     width: 100%;        /* full-width buttons are easier to tap */
     text-align: center;
+  }
+}
+
+/* ---------- 10. Flashcards page ---------- */
+
+/* The "add a card" form: labels and inputs stacked in a column */
+.card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 600px;
+  margin-bottom: 24px;
+}
+
+.card-form label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.card-form input,
+.card-form textarea {
+  font: inherit;          /* use the same font as the rest of the page */
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  resize: vertical;       /* textarea can only be stretched up/down */
+}
+
+/* :focus = the box you are typing in right now */
+.card-form input:focus,
+.card-form textarea:focus {
+  outline: 2px solid var(--color-primary);
+  border-color: transparent;
+}
+
+.card-form .btn {
+  margin-top: 8px;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.card-count {
+  color: var(--color-muted);
+  margin-bottom: 12px;
+}
+
+.empty-message {
+  color: var(--color-muted);
+  text-align: center;
+  padding: 40px 0;
+}
+
+/* One flashcard: the face on top, the delete button below */
+.flashcard {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden; /* keeps the colored face inside the round corners */
+}
+
+/* The big clickable area. We reset the default grey button look. */
+.flashcard-face {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background-color: transparent;
+  border: none;
+  padding: 24px;
+  min-height: 150px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.flashcard-face:hover {
+  background-color: #f9fafb;
+}
+
+/* When JavaScript adds the "flipped" class, the card turns light indigo */
+.flashcard.flipped .flashcard-face {
+  background-color: #eef2ff;
+}
+
+.flashcard-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase; /* shows as QUESTION / ANSWER */
+  letter-spacing: 0.05em;
+  color: var(--color-primary);
+}
+
+.flashcard-text {
+  margin-top: 8px;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere; /* long words break instead of overflowing */
+}
+
+.delete-btn {
+  font: inherit;
+  font-size: 0.85rem;
+  color: #dc2626; /* red = danger */
+  background-color: transparent;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  padding: 10px;
+  cursor: pointer;
+}
+
+.delete-btn:hover {
+  background-color: #fef2f2;
+}
+
+@media (max-width: 600px) {
+  .card-form .btn {
+    width: 100%;
   }
 }
