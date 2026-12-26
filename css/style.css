@@ -266,6 +266,12 @@ a {
     gap: 10px;
   }
 
+  .nav-links {
+    flex-wrap: wrap;         /* links use a second line if there is no room */
+    justify-content: center;
+    gap: 4px 16px;           /* 4px between lines, 16px between links */
+  }
+
   .hero {
     padding-top: 50px;
     padding-bottom: 40px;
@@ -298,6 +304,7 @@ a {
 }
 
 .card-form input,
+.card-form select,
 .card-form textarea {
   font: inherit;          /* use the same font as the rest of the page */
   padding: 10px 12px;
@@ -308,6 +315,7 @@ a {
 
 /* :focus = the box you are typing in right now */
 .card-form input:focus,
+.card-form select:focus,
 .card-form textarea:focus {
   outline: 2px solid var(--color-primary);
   border-color: transparent;
@@ -395,5 +403,153 @@ a {
 @media (max-width: 600px) {
   .card-form .btn {
     width: 100%;
+  }
+}
+
+/* ---------- 11. Study organizer page ---------- */
+.organizer-section {
+  margin-bottom: 48px;
+}
+
+.organizer-section h2 {
+  font-size: 1.4rem;
+  margin-bottom: 16px;
+}
+
+.task-list,
+.topic-list {
+  list-style: none; /* removes the bullet points */
+}
+
+/* One task: checkbox, subject, deadline and delete button in a row */
+.task {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 8px;
+}
+
+/* The checkbox and its text. flex: 1 takes all the free space,
+   which pushes the deadline and delete button to the right. */
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 150px;
+  cursor: pointer;
+  overflow-wrap: anywhere; /* long words break instead of overflowing */
+}
+
+.check-label input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0; /* the checkbox keeps its size next to long text */
+  accent-color: var(--color-primary); /* color of a ticked checkbox */
+}
+
+/* JavaScript adds the "done" class to finished tasks and topics */
+.done .check-label span {
+  text-decoration: line-through;
+  color: var(--color-muted);
+}
+
+.deadline {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.deadline.soon {
+  color: #b45309; /* orange = today or tomorrow */
+}
+
+.deadline.overdue {
+  color: #dc2626; /* red = the deadline has passed */
+}
+
+/* Small "x" button to delete a task, topic or subject */
+.remove-btn {
+  font: inherit;
+  color: var(--color-muted);
+  background-color: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.remove-btn:hover {
+  color: #dc2626;
+  background-color: #fef2f2;
+}
+
+/* One subject card */
+.subject-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.subject-header h3 {
+  overflow-wrap: anywhere;
+}
+
+.topic-list {
+  margin: 8px 0 12px;
+}
+
+.topic {
+  display: flex;
+  align-items: center;
+  padding: 4px 0;
+}
+
+/* The small "add a topic" form inside each subject card */
+.topic-form {
+  display: flex;
+  gap: 8px;
+}
+
+.topic-form input {
+  font: inherit;
+  flex: 1;
+  min-width: 0; /* lets the box shrink on small screens */
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.topic-form input:focus {
+  outline: 2px solid var(--color-primary);
+  border-color: transparent;
+}
+
+.topic-form button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-primary);
+  background-color: #eef2ff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+/* On phones: the task text gets its own line. The subject, deadline
+   and delete button go on the line below it. */
+@media (max-width: 600px) {
+  .task .check-label {
+    flex-basis: 100%;
+  }
+
+  .task .remove-btn {
+    margin-left: auto; /* pushes the button to the right edge */
   }
 }
