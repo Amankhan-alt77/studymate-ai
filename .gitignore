@@ -1,0 +1,11 @@
+# Secrets: this file holds the AI key. It must NEVER go to GitHub.
+.env
+
+# The database holds personal study data, so it stays on this computer.
+*.db
+*.db-journal
+
+# Files Python makes by itself
+.venv/
+__pycache__/
+.pytest_cache/
