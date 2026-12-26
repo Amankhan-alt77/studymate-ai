@@ -15,6 +15,8 @@
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="explain.html">Explain</a></li>
+                <li><a href="quiz.html">Quiz</a></li>
                 <li><a href="flashcards.html" class="active">Flashcards</a></li>
                 <li><a href="organizer.html">Organizer</a></li>
             </ul>
@@ -32,22 +34,35 @@
              (when the user clicks "Add card" or presses Enter). -->
         <form id="card-form" class="card card-form">
             <label for="question-input">Question (front)</label>
-            <input type="text" id="question-input" placeholder="e.g. What is a variable?" required>
+            <input type="text" id="question-input" maxlength="500" placeholder="e.g. What is a variable?" required>
 
             <label for="answer-input">Answer (back)</label>
-            <textarea id="answer-input" rows="3" placeholder="e.g. A named box that stores a value." required></textarea>
+            <textarea id="answer-input" maxlength="2000" rows="3" placeholder="e.g. A named box that stores a value." required></textarea>
 
             <button type="submit" class="btn btn-primary">Add card</button>
         </form>
 
+        <!-- ===== Form to let the AI write cards ===== -->
+        <form id="ai-form" class="card card-form">
+            <label for="ai-topic">Or let AI make cards about a topic</label>
+            <input type="text" id="ai-topic" maxlength="300" placeholder="e.g. Photosynthesis" required>
+            <label for="ai-count">Number of cards (1 to 10)</label>
+            <input type="number" id="ai-count" min="1" max="10" value="5" required>
+            <button type="submit" class="btn btn-primary">Make cards with AI</button>
+            <p class="hint">AI can make mistakes, so check important facts. Don't type personal information.</p>
+        </form>
+
+        <p id="status" class="status" role="status" hidden></p>
+
         <!-- Shows "You have 3 cards" (filled in by JavaScript) -->
         <p id="card-count" class="card-count"></p>
+        <button type="button" id="delete-all-btn" class="delete-all-btn" hidden>Delete all cards</button>
 
         <!-- Empty container: JavaScript creates the cards inside it -->
         <div id="card-list" class="card-grid"></div>
 
         <!-- Shown only when there are no cards yet -->
-        <p id="empty-message" class="empty-message">No cards yet. Add your first one above! ☝️</p>
+        <p id="empty-message" class="empty-message" hidden>No cards yet. Add your first one above! ☝️</p>
     </main>
 
     <footer class="site-footer">

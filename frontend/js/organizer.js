@@ -1,12 +1,9 @@
 // =========================================================
 // StudyMate AI - Study Organizer
 // Subjects (with topics inside them) and tasks with deadlines.
-// Same pattern as flashcards.js:
-//   change the data -> save it -> draw the page again
+// Everything is saved in the database on our server (see app.py).
+// Pattern: ask the server to change something -> load the new data -> draw again
 // =========================================================
-
-// The name (key) we use to save our data inside localStorage.
-const STORAGE_KEY = "studymate-organizer";
 
 // ---------- 1. Grab the HTML elements we need ----------
 const taskForm = document.getElementById("task-form");
@@ -15,6 +12,8 @@ const taskSubject = document.getElementById("task-subject");
 const taskDeadline = document.getElementById("task-deadline");
 const taskList = document.getElementById("task-list");
 const taskEmpty = document.getElementById("task-empty");
+const tasksLeft = document.getElementById("tasks-left");
+const statusText = document.getElementById("status");
 
 const subjectForm = document.getElementById("subject-form");
 const subjectInput = document.getElementById("subject-input");
@@ -29,25 +28,28 @@ const subjectEmpty = document.getElementById("subject-empty");
 // }
 // A task remembers its subject by id (subjectId), not by name.
 // subjectId is null when the task has no subject.
-let data = loadData();
+let data = { subjects: [], tasks: [] };
 
-// ---------- 3. Saving and loading ----------
+// ---------- 3. Loading and saving ----------
 
-function loadData() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-
-  // First visit: nothing is saved yet, so start with two empty lists.
-  if (saved === null) {
-    return { subjects: [], tasks: [] };
-  }
-
-  return JSON.parse(saved);
+async function loadData() {
+  data = await apiRequest("GET", "/api/organizer");
+  render();
 }
 
-// Call this after EVERY change: it saves the data, then redraws the page.
-function saveAndRender() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  render();
+// Call this for EVERY change: it sends the change to the server, then loads
+// the newest data. Returns true if it worked and false if it failed.
+async function saveChange(method, url, body) {
+  try {
+    await apiRequest(method, url, body);
+    await loadData();
+    showStatus(statusText, "");
+    return true;
+  } catch (error) {
+    render(); // for example, puts a checkbox back to its saved state
+    showStatus(statusText, error.message, true);
+    return false;
+  }
 }
 
 // ---------- 4. Deadlines ----------
@@ -118,8 +120,8 @@ function createTaskElement(task) {
   }
 
   const checkbox = createCheckbox(task.title, task.done, function () {
-    task.done = !task.done; // ! flips true to false, and false to true
-    saveAndRender();
+    // ! flips true to false, and false to true
+    saveChange("PATCH", "/api/tasks/" + task.id, { done: !task.done });
   });
   item.appendChild(checkbox);
 
@@ -175,6 +177,19 @@ function renderTasks() {
     taskList.appendChild(createTaskElement(task));
   }
 
+  // Count the tasks that are not done yet.
+  const leftCount = data.tasks.filter(function (task) {
+    return !task.done;
+  }).length;
+  if (leftCount === 0) {
+    tasksLeft.textContent = "All tasks done. Great work! 🎉";
+  } else if (leftCount === 1) {
+    tasksLeft.textContent = "You have 1 task left.";
+  } else {
+    tasksLeft.textContent = "You have " + leftCount + " tasks left.";
+  }
+
+  tasksLeft.hidden = data.tasks.length === 0;
   taskEmpty.hidden = data.tasks.length > 0;
 }
 
@@ -206,12 +221,11 @@ function createTopicElement(subject, topic) {
   }
 
   item.appendChild(createCheckbox(topic.name, topic.done, function () {
-    topic.done = !topic.done;
-    saveAndRender();
+    saveChange("PATCH", "/api/topics/" + topic.id, { done: !topic.done });
   }));
 
   item.appendChild(createRemoveButton("Delete topic " + topic.name, function () {
-    deleteTopic(subject, topic.id);
+    deleteTopic(topic.id);
   }));
 
   return item;
@@ -257,6 +271,7 @@ function createSubjectElement(subject) {
   input.type = "text";
   input.id = "topic-input-" + subject.id;
   input.placeholder = "Add a topic";
+  input.maxLength = 200;
   input.required = true;
   input.setAttribute("aria-label", "New topic for " + subject.name);
   const button = document.createElement("button");
@@ -290,105 +305,64 @@ function render() {
 
 // ---------- 8. Adding and deleting ----------
 
-function addTask(title, subjectId, deadline) {
-  data.tasks.push({
-    id: Date.now(), // current time in milliseconds = a simple unique id
-    title: title,
-    subjectId: subjectId,
-    deadline: deadline,
-    done: false,
-  });
-  saveAndRender();
-}
-
 function deleteTask(id) {
-  if (!confirm("Delete this task?")) {
-    return;
+  if (confirm("Delete this task?")) {
+    saveChange("DELETE", "/api/tasks/" + id);
   }
-  data.tasks = data.tasks.filter(function (task) {
-    return task.id !== id;
-  });
-  saveAndRender();
-}
-
-function addSubject(name) {
-  data.subjects.push({ id: Date.now(), name: name, topics: [] });
-  saveAndRender();
 }
 
 function deleteSubject(id) {
-  if (!confirm("Delete this subject and its topics? Its tasks will stay in your to-do list.")) {
-    return;
+  // The database deletes the topics too, and keeps the tasks (see database.py).
+  if (confirm("Delete this subject and its topics? Its tasks will stay in your to-do list.")) {
+    saveChange("DELETE", "/api/subjects/" + id);
   }
-  data.subjects = data.subjects.filter(function (subject) {
-    return subject.id !== id;
-  });
-  // Tasks of this subject stay, but now they have no subject.
-  for (const task of data.tasks) {
-    if (task.subjectId === id) {
-      task.subjectId = null;
-    }
-  }
-  saveAndRender();
 }
 
-function addTopic(subject, name) {
-  if (name === "") {
-    alert("Please type a topic name.");
-    return;
+async function addTopic(subject, name) {
+  const worked = await saveChange("POST", "/api/subjects/" + subject.id + "/topics", { name: name });
+  if (worked) {
+    // Drawing the page again made a new input box, so put the cursor
+    // back in it. Now you can type several topics quickly.
+    document.getElementById("topic-input-" + subject.id).focus();
   }
-  subject.topics.push({ id: Date.now(), name: name, done: false });
-  saveAndRender();
-
-  // Drawing the page again made a new input box, so put the cursor
-  // back in it. Now you can type several topics quickly.
-  document.getElementById("topic-input-" + subject.id).focus();
 }
 
-function deleteTopic(subject, topicId) {
-  if (!confirm("Delete this topic?")) {
-    return;
+function deleteTopic(topicId) {
+  if (confirm("Delete this topic?")) {
+    saveChange("DELETE", "/api/topics/" + topicId);
   }
-  subject.topics = subject.topics.filter(function (topic) {
-    return topic.id !== topicId;
-  });
-  saveAndRender();
 }
 
 // ---------- 9. Handle the two main forms ----------
 
-taskForm.addEventListener("submit", function (event) {
+taskForm.addEventListener("submit", async function (event) {
   event.preventDefault(); // stop the page from reloading
 
-  const title = taskInput.value.trim();
-  if (title === "") {
-    alert("Please type a task.");
-    return;
+  const worked = await saveChange("POST", "/api/tasks", {
+    title: taskInput.value.trim(),
+    // A dropdown always gives us text, but our ids are numbers.
+    // Number("123") turns the text into the number 123.
+    subjectId: taskSubject.value === "" ? null : Number(taskSubject.value),
+    deadline: taskDeadline.value,
+  });
+  if (worked) {
+    taskForm.reset();
+    taskInput.focus();
   }
-
-  // A dropdown always gives us text, but our ids are numbers.
-  // Number("123") turns the text into the number 123.
-  const subjectId = taskSubject.value === "" ? null : Number(taskSubject.value);
-
-  addTask(title, subjectId, taskDeadline.value);
-  taskForm.reset();
-  taskInput.focus();
 });
 
-subjectForm.addEventListener("submit", function (event) {
+subjectForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
-  const name = subjectInput.value.trim();
-  if (name === "") {
-    alert("Please type a subject name.");
-    return;
+  const worked = await saveChange("POST", "/api/subjects", { name: subjectInput.value.trim() });
+  if (worked) {
+    subjectForm.reset();
+    subjectInput.focus();
   }
-
-  addSubject(name);
-  subjectForm.reset();
-  subjectInput.focus();
 });
 
 // ---------- 10. Start ----------
-// Draw the saved data when the page first loads.
-render();
+// Get the saved data when the page first loads.
+loadData().catch(function (error) {
+  showStatus(statusText, error.message, true);
+});

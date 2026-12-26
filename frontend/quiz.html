@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quizzes - StudyMate AI</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="navbar container">
+            <a href="index.html" class="logo">StudyMate <span>AI</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="explain.html">Explain</a></li>
+                <li><a href="quiz.html" class="active">Quiz</a></li>
+                <li><a href="flashcards.html">Flashcards</a></li>
+                <li><a href="organizer.html">Organizer</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="dashboard container">
+        <div class="dashboard-header">
+            <h1>📝 Quizzes</h1>
+            <p>Choose a topic, answer the questions, and check your score.</p>
+        </div>
+
+        <form id="quiz-topic-form" class="card card-form">
+            <label for="topic-input">Topic</label>
+            <input type="text" id="topic-input" maxlength="300" placeholder="e.g. Binary search trees" required>
+            <label for="count-input">Number of questions (1 to 10)</label>
+            <input type="number" id="count-input" min="1" max="10" value="5" required>
+            <button type="submit" class="btn btn-primary">Make a quiz</button>
+            <p class="hint">AI can make mistakes, so check important facts. Don't type personal information.</p>
+        </form>
+
+        <p id="status" class="status" role="status" hidden></p>
+
+        <!-- Hidden until the AI has written the questions -->
+        <form id="quiz-form" hidden>
+            <div id="question-list"></div>
+            <button type="submit" id="check-btn" class="btn btn-primary">Check my answers</button>
+            <!-- tabindex="-1" lets JavaScript move the focus here -->
+            <p id="score" class="score" tabindex="-1" hidden></p>
+        </form>
+    </main>
+
+    <footer class="site-footer">
+        <p>StudyMate AI &copy; 2026 · Built by Aman Khan</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <!-- The logic for this page lives in its own file -->
+    <script src="js/quiz.js"></script>
+</body>
+
+</html>

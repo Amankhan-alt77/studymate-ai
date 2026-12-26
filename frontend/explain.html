@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Explain - StudyMate AI</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <nav class="navbar container">
+            <a href="index.html" class="logo">StudyMate <span>AI</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="explain.html" class="active">Explain</a></li>
+                <li><a href="quiz.html">Quiz</a></li>
+                <li><a href="flashcards.html">Flashcards</a></li>
+                <li><a href="organizer.html">Organizer</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="dashboard container">
+        <div class="dashboard-header">
+            <h1>💡 AI Explain</h1>
+            <p>Type a difficult topic and get a simple explanation.</p>
+        </div>
+
+        <form id="explain-form" class="card card-form">
+            <label for="topic-input">Topic</label>
+            <input type="text" id="topic-input" maxlength="300" placeholder="e.g. Recursion in programming" required>
+            <button type="submit" class="btn btn-primary">Explain it</button>
+            <p class="hint">AI can make mistakes, so check important facts. Don't type personal information.</p>
+        </form>
+
+        <!-- role="status" makes screen readers read new messages aloud -->
+        <p id="status" class="status" role="status" hidden></p>
+
+        <!-- Hidden until JavaScript fills it with the AI's answer -->
+        <article id="result" class="card result" hidden>
+            <h2 id="result-title"></h2>
+            <p id="result-explanation" class="ai-text"></p>
+            <h3>Example</h3>
+            <p id="result-example" class="ai-text"></p>
+            <h3>Key points</h3>
+            <ul id="result-points"></ul>
+        </article>
+    </main>
+
+    <footer class="site-footer">
+        <p>StudyMate AI &copy; 2026 · Built by Aman Khan</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <!-- The logic for this page lives in its own file -->
+    <script src="js/explain.js"></script>
+</body>
+
+</html>

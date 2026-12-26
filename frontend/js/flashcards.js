@@ -1,11 +1,9 @@
 // =========================================================
 // StudyMate AI - Flashcards
 // Create, flip, and delete flashcards.
-// Cards are saved in localStorage so they survive a page refresh.
+// Cards are saved in the database on our server (see app.py).
+// Pattern: ask the server to change something -> update "cards" -> draw again
 // =========================================================
-
-// The name (key) we use to save our cards inside localStorage.
-const STORAGE_KEY = "studymate-flashcards";
 
 // ---------- 1. Grab the HTML elements we need ----------
 // document.getElementById finds an element by its id="..."
@@ -15,31 +13,27 @@ const answerInput = document.getElementById("answer-input");
 const cardList = document.getElementById("card-list");
 const cardCount = document.getElementById("card-count");
 const emptyMessage = document.getElementById("empty-message");
+const deleteAllButton = document.getElementById("delete-all-btn");
+const statusText = document.getElementById("status");
+const aiForm = document.getElementById("ai-form");
+const aiTopic = document.getElementById("ai-topic");
+const aiCount = document.getElementById("ai-count");
 
 // ---------- 2. Our data ----------
 // "cards" is an array (a list). Each card is an object like:
-// { id: 1734000000000, question: "What is CSS?", answer: "Styling for web pages" }
-let cards = loadCards();
+// { id: 1, question: "What is CSS?", answer: "Styling for web pages" }
+let cards = [];
 
-// ---------- 3. Saving and loading ----------
+// ---------- 3. Loading ----------
 
-// Read the cards from localStorage.
-// localStorage can only store text, so we saved the array as JSON text
-// and now turn it back into a real array with JSON.parse.
-function loadCards() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-
-  // First visit: nothing is saved yet, so start with an empty list.
-  if (saved === null) {
-    return [];
+// Ask the server for our saved cards.
+async function loadCards() {
+  try {
+    cards = await apiRequest("GET", "/api/cards");
+    renderCards();
+  } catch (error) {
+    showStatus(statusText, error.message, true);
   }
-
-  return JSON.parse(saved);
-}
-
-// Save the current cards array into localStorage as JSON text.
-function saveCards() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
 }
 
 // ---------- 4. Showing the cards on the page ----------
@@ -115,56 +109,83 @@ function renderCards() {
   // Show the "No cards yet" message only when the list is empty.
   emptyMessage.hidden = cards.length > 0;
   cardCount.hidden = cards.length === 0;
+  deleteAllButton.hidden = cards.length === 0;
 }
 
 // ---------- 5. Adding and deleting ----------
 
-function addCard(question, answer) {
-  const newCard = {
-    id: Date.now(), // current time in milliseconds = a simple unique id
+async function addCard(question, answer) {
+  // The server saves the card and sends it back with its id.
+  const newCard = await apiRequest("POST", "/api/cards", {
     question: question,
     answer: answer,
-  };
+  });
   cards.push(newCard); // add to the end of the array
-  saveCards();
   renderCards();
 }
 
-function deleteCard(id) {
+async function deleteCard(id) {
   // Ask first, because deleting can't be undone.
   if (!confirm("Delete this card?")) {
     return;
   }
-  // filter keeps every card EXCEPT the one with this id.
-  cards = cards.filter(function (card) {
-    return card.id !== id;
-  });
-  saveCards();
-  renderCards();
+  try {
+    await apiRequest("DELETE", "/api/cards/" + id);
+    // filter keeps every card EXCEPT the one with this id.
+    cards = cards.filter(function (card) {
+      return card.id !== id;
+    });
+    renderCards();
+    showStatus(statusText, "");
+  } catch (error) {
+    showStatus(statusText, error.message, true);
+  }
 }
 
-// ---------- 6. Handle the form ----------
+deleteAllButton.addEventListener("click", async function () {
+  if (!confirm("Delete ALL your cards? This can't be undone.")) {
+    return;
+  }
+  try {
+    await apiRequest("DELETE", "/api/cards");
+    cards = [];
+    renderCards();
+    showStatus(statusText, "");
+  } catch (error) {
+    showStatus(statusText, error.message, true);
+  }
+});
+
+// ---------- 6. Handle the forms ----------
 form.addEventListener("submit", function (event) {
   // By default a form reloads the page when submitted. We stop that.
   event.preventDefault();
 
-  // .trim() removes extra spaces at the start and end.
-  const question = questionInput.value.trim();
-  const answer = answerInput.value.trim();
+  runWithStatus(form, statusText, "Saving...", async function () {
+    // .trim() removes extra spaces at the start and end.
+    await addCard(questionInput.value.trim(), answerInput.value.trim());
 
-  // Don't allow cards that are only spaces.
-  if (question === "" || answer === "") {
-    alert("Please fill in both the question and the answer.");
-    return;
-  }
+    // Clear the form and put the cursor back in the question box.
+    form.reset();
+    questionInput.focus();
+  });
+});
 
-  addCard(question, answer);
+aiForm.addEventListener("submit", function (event) {
+  event.preventDefault();
 
-  // Clear the form and put the cursor back in the question box.
-  form.reset();
-  questionInput.focus();
+  runWithStatus(aiForm, statusText, "Writing your cards... this can take up to a minute.", async function () {
+    // The server asks the AI, saves the new cards, and sends them back.
+    const newCards = await apiRequest("POST", "/api/ai/flashcards", {
+      topic: aiTopic.value.trim(),
+      count: Number(aiCount.value),
+    });
+    cards = cards.concat(newCards); // join the two lists
+    renderCards();
+    aiForm.reset();
+  });
 });
 
 // ---------- 7. Start ----------
-// Draw the saved cards when the page first loads.
-renderCards();
+// Get the saved cards when the page first loads.
+loadCards();

@@ -15,6 +15,8 @@
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="explain.html">Explain</a></li>
+                <li><a href="quiz.html">Quiz</a></li>
                 <li><a href="flashcards.html">Flashcards</a></li>
                 <li><a href="organizer.html" class="active">Organizer</a></li>
             </ul>
@@ -27,6 +29,9 @@
             <p>Add your subjects and topics, then plan tasks with deadlines.</p>
         </div>
 
+        <!-- Shows an error if saving or loading fails -->
+        <p id="status" class="status" role="status" hidden></p>
+
         <!-- ===== Part 1: To-do list ===== -->
         <section class="organizer-section">
             <h2>To-do list</h2>
@@ -34,7 +39,7 @@
             <!-- "card-form" is the same form style as the flashcards page -->
             <form id="task-form" class="card card-form">
                 <label for="task-input">Task</label>
-                <input type="text" id="task-input" placeholder="e.g. Finish lab report" required>
+                <input type="text" id="task-input" maxlength="200" placeholder="e.g. Finish lab report" required>
 
                 <label for="task-subject">Subject (optional)</label>
                 <!-- <select> is a dropdown. JavaScript adds your subjects to it. -->
@@ -47,9 +52,12 @@
                 <button type="submit" class="btn btn-primary">Add task</button>
             </form>
 
+            <!-- Shows "You have 3 tasks left" (filled in by JavaScript) -->
+            <p id="tasks-left" class="card-count" hidden></p>
+
             <!-- Empty list: JavaScript creates the tasks inside it -->
             <ul id="task-list" class="task-list"></ul>
-            <p id="task-empty" class="empty-message">No tasks yet. Add your first one above! ☝️</p>
+            <p id="task-empty" class="empty-message" hidden>No tasks yet. Add your first one above! ☝️</p>
         </section>
 
         <!-- ===== Part 2: Subjects and their topics ===== -->
@@ -58,13 +66,13 @@
 
             <form id="subject-form" class="card card-form">
                 <label for="subject-input">New subject</label>
-                <input type="text" id="subject-input" placeholder="e.g. Data Structures" required>
+                <input type="text" id="subject-input" maxlength="100" placeholder="e.g. Data Structures" required>
                 <button type="submit" class="btn btn-primary">Add subject</button>
             </form>
 
             <!-- Empty container: JavaScript creates one card per subject -->
             <div id="subject-list" class="card-grid"></div>
-            <p id="subject-empty" class="empty-message">No subjects yet. Add one, then add topics inside it.</p>
+            <p id="subject-empty" class="empty-message" hidden>No subjects yet. Add one, then add topics inside it.</p>
         </section>
     </main>
 
