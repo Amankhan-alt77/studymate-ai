@@ -193,6 +193,31 @@ a {
   padding-bottom: 80px;
 }
 
+/* A card that is also a link (homepage features).
+   Column flexbox lets us push the "Try it" line to the bottom. */
+.card-link {
+  display: flex;
+  flex-direction: column;
+  color: inherit; /* keep normal text color, not link blue */
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+/* On hover (mouse) or focus (keyboard Tab): lift the card up */
+.card-link:hover,
+.card-link:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--color-primary);
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.15);
+  outline: none;
+}
+
+.card-action {
+  margin-top: auto;    /* pushes this line to the bottom of the card */
+  padding-top: 12px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
 /* ---------- 7. Dashboard page ---------- */
 .dashboard {
   padding-top: 40px;
@@ -673,4 +698,67 @@ a {
 
 .delete-all-btn:hover {
   text-decoration: underline;
+}
+
+/* ---------- 13. Dashboard numbers and quiz history ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.stat-number {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.stat-grid .hint {
+  overflow-wrap: anywhere; /* a long quiz topic breaks instead of overflowing */
+}
+
+.tools-title {
+  font-size: 1.4rem;
+  margin-bottom: 16px;
+}
+
+.quiz-history {
+  max-width: 760px;
+  margin-top: 48px;
+}
+
+.quiz-history h2 {
+  font-size: 1.4rem;
+  margin-bottom: 16px;
+}
+
+/* Takes the free space and pushes the rest of the row to the right */
+.history-topic {
+  flex: 1;
+  min-width: 150px;
+  overflow-wrap: anywhere;
+}
+
+.small-btn {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background-color: #eef2ff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+#practice-btn {
+  margin-top: 12px;
+  font-size: 1rem;
+  cursor: pointer;
 }

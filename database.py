@@ -38,6 +38,15 @@ CREATE TABLE IF NOT EXISTS tasks (
     deadline TEXT NOT NULL,
     done INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS quizzes (
+    id INTEGER PRIMARY KEY,
+    owner TEXT NOT NULL,
+    topic TEXT NOT NULL,
+    score INTEGER NOT NULL,
+    total INTEGER NOT NULL,
+    questions TEXT NOT NULL,  -- the list of questions, saved as JSON text
+    taken_at TEXT NOT NULL    -- UTC (world time), e.g. 2027-01-15T09:30:00+00:00
+);
 CREATE TABLE IF NOT EXISTS ai_usage (
     day TEXT PRIMARY KEY,
     requests INTEGER NOT NULL

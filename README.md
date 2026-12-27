@@ -5,7 +5,8 @@ A web app that helps university students understand hard topics, test themselves
 ## Features
 
 - **AI Explain**: type a topic and get a simple explanation, an example, and key points
-- **Quizzes**: AI writes a multiple-choice quiz, then checks your answers and explains them
+- **Quizzes**: AI writes a multiple-choice quiz, then checks your answers and explains them. Results are saved, so you can try a quiz again or practice only the questions you got wrong
+- **Dashboard**: tasks left, topics done, flashcards, your last quiz score, and what is due soon
 - **Flashcards**: write your own cards or let AI make them, then click to flip
 - **Study Organizer**: subjects, topics, and tasks with deadlines
 

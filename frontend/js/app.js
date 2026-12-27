@@ -60,3 +60,28 @@ async function runWithStatus(form, statusElement, waitingText, action) {
     button.disabled = false; // runs after success AND after failure
   }
 }
+
+// ---------- Deadlines (dashboard and organizer) ----------
+
+// How many days from today until the deadline?
+// 0 = today, 1 = tomorrow, -1 = yesterday
+function daysUntil(deadline) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0); // midnight, so we compare days and not hours
+
+  // "T00:00" means midnight in YOUR time zone. Without it, JavaScript
+  // uses UTC (world time) and the answer could be one day wrong.
+  const due = new Date(deadline + "T00:00");
+
+  const millisecondsPerDay = 24 * 60 * 60 * 1000;
+  return Math.round((due - today) / millisecondsPerDay);
+}
+
+// Turn the number of days into a message people understand.
+function deadlineText(days) {
+  if (days < -1) return "Overdue by " + -days + " days";
+  if (days === -1) return "Overdue by 1 day";
+  if (days === 0) return "Due today";
+  if (days === 1) return "Due tomorrow";
+  return "Due in " + days + " days";
+}

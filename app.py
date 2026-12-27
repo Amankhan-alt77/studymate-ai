@@ -8,9 +8,10 @@ It does two jobs:
 2. Answers requests that start with /api/ using JSON.
 """
 
+import json
 import os
 import secrets
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -299,6 +300,73 @@ def update_task(task_id):
 def delete_task(task_id):
     return finish_change(get_db().execute(
         "DELETE FROM tasks WHERE id = ? AND owner = ?", (task_id, g.visitor)
+    ))
+
+
+# ---------- Quiz history ----------
+
+def read_quiz(data):
+    """Check a finished quiz and return its questions and the score."""
+    questions, answers = data.get("questions"), data.get("answers")
+    if (
+        not isinstance(questions, list)
+        or not 1 <= len(questions) <= 10
+        or not all(ai.is_good_question(question) for question in questions)
+    ):
+        raise BadInput("The quiz questions are not valid.")
+    if (
+        not isinstance(answers, list)
+        or len(answers) != len(questions)
+        or not all(type(answer) is int and 0 <= answer <= 3 for answer in answers)
+    ):
+        raise BadInput("Please answer every question.")
+
+    # Keep only the fields we know, and nothing extra the browser sent.
+    fields = ("question", "options", "answer_index", "explanation")
+    questions = [{field: question[field] for field in fields} for question in questions]
+    score = sum(q["answer_index"] == answer for q, answer in zip(questions, answers))
+    return questions, score
+
+
+@app.get("/api/quizzes")
+def list_quizzes():
+    # The newest 20 results. The questions are left out to keep this small.
+    rows = get_db().execute(
+        "SELECT id, topic, score, total, taken_at AS takenAt FROM quizzes "
+        "WHERE owner = ? ORDER BY id DESC LIMIT 20", (g.visitor,)
+    )
+    return jsonify([dict(row) for row in rows])
+
+
+@app.post("/api/quizzes")
+def add_quiz():
+    data = read_json()
+    topic = read_text(data, "topic", 300)
+    questions, score = read_quiz(data)
+    taken_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    get_db().execute(
+        "INSERT INTO quizzes (owner, topic, score, total, questions, taken_at) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (g.visitor, topic, score, len(questions), json.dumps(questions), taken_at),
+    )
+    get_db().commit()
+    return jsonify(score=score, total=len(questions)), 201
+
+
+@app.get("/api/quizzes/<int:quiz_id>")
+def get_quiz(quiz_id):
+    row = get_db().execute(
+        "SELECT topic, questions FROM quizzes WHERE id = ? AND owner = ?", (quiz_id, g.visitor)
+    ).fetchone()
+    if row is None:
+        return jsonify(error="Not found."), 404
+    return jsonify(topic=row["topic"], questions=json.loads(row["questions"]))
+
+
+@app.delete("/api/quizzes/<int:quiz_id>")
+def delete_quiz(quiz_id):
+    return finish_change(get_db().execute(
+        "DELETE FROM quizzes WHERE id = ? AND owner = ?", (quiz_id, g.visitor)
     ))
 
 

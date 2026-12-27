@@ -198,6 +198,38 @@ def test_daily_limit(client, monkeypatch):
     assert len(sent) == 1  # the second request never reached the AI
 
 
+# ---------- Quiz history ----------
+
+def test_quiz_history(client):
+    other = app.test_client()
+    body = {"topic": "Math", "questions": [GOOD_QUESTION, GOOD_QUESTION], "answers": [3, 0]}
+    assert client.post("/api/quizzes", json=body).get_json() == {"score": 1, "total": 2}
+    client.post("/api/quizzes", json={**body, "topic": "Newer"})
+
+    results = client.get("/api/quizzes").get_json()
+    assert [result["topic"] for result in results] == ["Newer", "Math"]
+    url = f"/api/quizzes/{results[1]['id']}"
+    assert client.get(url).get_json() == {"topic": "Math", "questions": [GOOD_QUESTION] * 2}
+
+    # Another visitor cannot see or delete it.
+    assert other.get("/api/quizzes").get_json() == []
+    assert other.get(url).status_code == 404
+    assert other.delete(url).status_code == 404
+
+    assert client.delete(url).status_code == 200
+    assert client.get(url).status_code == 404
+
+
+@pytest.mark.parametrize("change", [
+    {"topic": ""}, {"questions": []}, {"questions": "x"}, {"questions": [{"question": "?"}]},
+    {"questions": [GOOD_QUESTION] * 11, "answers": [3] * 11},
+    {"answers": []}, {"answers": [4]}, {"answers": ["3"]}, {"answers": None},
+])
+def test_bad_quiz_results_are_refused(client, change):
+    body = {"topic": "Math", "questions": [GOOD_QUESTION], "answers": [3], **change}
+    assert client.post("/api/quizzes", json=body).status_code == 400
+
+
 @pytest.mark.parametrize("count", [0, 11, "5", True])
 def test_bad_count(client, count):
     assert client.post("/api/ai/quiz", json={"topic": "Math", "count": count}).status_code == 400

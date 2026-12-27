@@ -46,7 +46,15 @@
             <button type="submit" id="check-btn" class="btn btn-primary">Check my answers</button>
             <!-- tabindex="-1" lets JavaScript move the focus here -->
             <p id="score" class="score" tabindex="-1" hidden></p>
+            <button type="button" id="practice-btn" class="btn btn-outline" hidden>Practice the ones I got wrong</button>
         </form>
+
+        <!-- Past results. JavaScript fills the list. -->
+        <section class="quiz-history">
+            <h2>Your past quizzes</h2>
+            <p id="history-empty" class="empty-message" hidden>No quizzes yet. Make one above!</p>
+            <ul id="history-list" class="task-list"></ul>
+        </section>
     </main>
 
     <footer class="site-footer">

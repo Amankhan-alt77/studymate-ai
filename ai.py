@@ -141,7 +141,7 @@ def make_flashcards(topic, count):
     return cards[:count]
 
 
-def _is_good_question(item):
+def is_good_question(item):
     if not isinstance(item, dict):
         return False
     options = item.get("options")
@@ -166,7 +166,7 @@ def make_quiz(topic, count):
         "in one or two simple sentences. Use no Markdown.\n\nTopic: " + topic,
         QUIZ_SCHEMA,
     )
-    questions = [q for q in (result if isinstance(result, list) else []) if _is_good_question(q)]
+    questions = [q for q in (result if isinstance(result, list) else []) if is_good_question(q)]
     if not questions:
         raise AIError("The AI did not make a usable quiz. Please try again.")
     return questions[:count]
